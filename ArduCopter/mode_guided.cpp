@@ -69,6 +69,9 @@ void ModeGuided::run()
         return;
     }
 
+    const bool external_target = guided_mode == SubMode::Accel || guided_mode == SubMode::VelAccel || guided_mode == SubMode::PosVelAccel;
+    pos_control->set_tilt_past_throttle_reserve(external_target && option_is_enabled(Option::TiltPastThrottleReserve));
+
     // call the correct auto controller
     switch (guided_mode) {
 
@@ -107,6 +110,8 @@ void ModeGuided::run()
         angle_control_run();
         break;
     }
+
+    pos_control->set_tilt_past_throttle_reserve(false);
  }
 
 // returns true if the Guided-mode-option is set (see GUID_OPTIONS)

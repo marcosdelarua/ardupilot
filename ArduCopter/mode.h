@@ -1206,7 +1206,8 @@ private:
         DoNotStabilizeVelocityXY = (1U << 5),
         WPNavUsedForPosControl = (1U << 6),
         AllowWeatherVaning = (1U << 7),
-        TargetsShapedExternally = (1U << 8)
+        TargetsShapedExternally = (1U << 8),
+        TiltPastThrottleReserve = (1U << 9)
     };
 
     // returns true if the Guided-mode-option is set (see GUID_OPTIONS)

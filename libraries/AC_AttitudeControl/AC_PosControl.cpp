@@ -568,7 +568,7 @@ void AC_PosControl::NE_init_controller()
     }
 
     // limit acceleration using maximum lean angles
-    const float angle_max_rad = MIN(_attitude_control.get_althold_lean_angle_max_rad(), get_lean_angle_max_rad());
+    const float angle_max_rad = get_limited_lean_angle_max_rad();
     const float accel_max_mss = angle_rad_to_accel_mss(angle_max_rad);
     _accel_target_ned_mss.xy().limit_length(accel_max_mss);
 
@@ -760,7 +760,7 @@ void AC_PosControl::NE_update_controller()
     _accel_target_ned_mss.xy() += _accel_desired_ned_mss.xy() + _accel_offset_ned_mss.xy();
 
     // limit acceleration using maximum lean angles
-    const float angle_max_rad = MIN(_attitude_control.get_althold_lean_angle_max_rad(), get_lean_angle_max_rad());
+    const float angle_max_rad = get_limited_lean_angle_max_rad();
     const float accel_max_mss = angle_rad_to_accel_mss(angle_max_rad);
     // Save unbounded target for use in "limited" check (not unit-consistent with z!)
     _limit_vector_ned.xy() = _accel_target_ned_mss.xy();
@@ -1158,6 +1158,16 @@ void AC_PosControl::D_update_controller()
 ///
 /// Accessors
 ///
+
+// Returns the maximum lean angle in radians that the horizontal controller may use.
+// Unless disabled, the throttle reserve that holds altitude also limits it.
+float AC_PosControl::get_limited_lean_angle_max_rad() const
+{
+    if (_tilt_past_throttle_reserve) {
+        return get_lean_angle_max_rad();
+    }
+    return MIN(_attitude_control.get_althold_lean_angle_max_rad(), get_lean_angle_max_rad());
+}
 
 // Returns the maximum allowed roll/pitch angle in radians.
 float AC_PosControl::get_lean_angle_max_rad() const
@@ -1567,7 +1577,7 @@ bool AC_PosControl::get_fwd_pitch_is_limited() const
     if (_limit_vector_ned.xy().is_zero()) {  
         return false;  
     }  
-    const float angle_max_rad = MIN(_attitude_control.get_althold_lean_angle_max_rad(), get_lean_angle_max_rad());
+    const float angle_max_rad = get_limited_lean_angle_max_rad();
     const float accel_max_mss = angle_rad_to_accel_mss(angle_max_rad);
     // Check for pitch limiting in the forward direction
     const float accel_fwd_unlimited_mss = _limit_vector_ned.x * _ahrs.cos_yaw() + _limit_vector_ned.y * _ahrs.sin_yaw();

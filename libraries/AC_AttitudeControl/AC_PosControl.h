@@ -531,6 +531,10 @@ public:
     // Returns the maximum allowed roll/pitch angle in radians.
     float get_lean_angle_max_rad() const;
 
+    // When true, the horizontal controller may lean up to get_lean_angle_max_rad() even without
+    // throttle in reserve to hold altitude. The caller must restore false after its update.
+    void set_tilt_past_throttle_reserve(bool allowed) { _tilt_past_throttle_reserve = allowed; }
+
     // Overrides the maximum allowed roll/pitch angle in radians.
     // A value of 0 reverts to using the ANGLE_MAX parameter.
     void set_lean_angle_max_rad(float angle_max_rad) { _angle_max_override_rad = angle_max_rad; }
@@ -780,6 +784,10 @@ protected:
 
     // high vibration handling
     bool        _vibe_comp_enabled;     // true when high vibration compensation is on
+    bool        _tilt_past_throttle_reserve = false;    // see set_tilt_past_throttle_reserve
+
+    // Returns the maximum lean angle in radians that the horizontal controller may use.
+    float get_limited_lean_angle_max_rad() const;
 
     // angle max override, if zero then use ANGLE_MAX parameter
     float       _angle_max_override_rad;
