@@ -952,11 +952,15 @@ void ModeGuided::posvelaccel_control_run()
 
     if (option_is_enabled(Option::TargetsShapedExternally)) {
         // The targets already form a feasible trajectory (an external planner shapes them): track them as they are,
-        // advancing them between updates as the shaping inputs do, but without shaping the desired state toward them.
+        // without shaping the desired state toward them.
         pos_control->set_pos_vel_accel_NED_m(guided_pos_target_ned_m, guided_vel_target_ned_ms, guided_accel_target_ned_mss);
-        const float dt_s = pos_control->get_dt_s();
-        update_pos_vel_accel_xy(guided_pos_target_ned_m.xy(), guided_vel_target_ned_ms.xy(), guided_accel_target_ned_mss.xy(), dt_s, Vector2f(), Vector2f(), Vector2f());
-        update_pos_vel_accel(guided_pos_target_ned_m.z, guided_vel_target_ned_ms.z, guided_accel_target_ned_mss.z, dt_s, 0.0, 0.0, 0.0);
+        if (copter.g2.guided_hold_targets == 0) {
+            // advance the targets between updates as the shaping inputs do. This takes the acceleration as motion, so an
+            // acceleration that includes the compensation of a disturbance (e.g. wind) needs the targets held instead.
+            const float dt_s = pos_control->get_dt_s();
+            update_pos_vel_accel_xy(guided_pos_target_ned_m.xy(), guided_vel_target_ned_ms.xy(), guided_accel_target_ned_mss.xy(), dt_s, Vector2f(), Vector2f(), Vector2f());
+            update_pos_vel_accel(guided_pos_target_ned_m.z, guided_vel_target_ned_ms.z, guided_accel_target_ned_mss.z, dt_s, 0.0, 0.0, 0.0);
+        }
     } else {
         pos_control->input_pos_vel_accel_NE_m(guided_pos_target_ned_m.xy(), guided_vel_target_ned_ms.xy(), guided_accel_target_ned_mss.xy(), false);
         float pz = guided_pos_target_ned_m.z;

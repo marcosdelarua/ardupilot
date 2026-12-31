@@ -653,6 +653,9 @@ public:
 
 #if MODE_GUIDED_ENABLED
     AP_Float guided_timeout;
+
+    // hold externally shaped targets between updates instead of advancing them
+    AP_Int8 guided_hold_targets;
 #endif
 
     AP_Int8                 surftrak_mode;

@@ -1169,6 +1169,17 @@ const AP_Param::GroupInfo ParametersG2::var_info2[] = {
     // @Increment: 0.1
     AP_GROUPINFO("PILOT_TKO_ALT_M", 20, ParametersG2, pilot_takeoff_alt_m, PILOT_TKO_ALT_M_DEFAULT),
 
+    // 21 to 24 are used by later versions
+
+#if MODE_GUIDED_ENABLED
+    // @Param: GUID_HOLD_TGT
+    // @DisplayName: Guided mode hold targets between updates
+    // @Description: What Guided does between updates with externally shaped position, velocity and acceleration targets (GUID_OPTIONS bit 8). Advancing them takes the acceleration as motion, so an acceleration that includes the compensation of a disturbance (e.g. wind) displaces the position target; hold them in that case. Held position targets lag a moving vehicle until the next update, so send them at a high rate
+    // @Values: 0:Advance the targets,1:Hold the targets
+    // @User: Advanced
+    AP_GROUPINFO("GUID_HOLD_TGT", 25, ParametersG2, guided_hold_targets, 0),
+#endif
+
     // ID 62 is reserved for the AP_SUBGROUPEXTENSION
 
     AP_GROUPEND
