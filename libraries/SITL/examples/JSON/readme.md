@@ -126,6 +126,25 @@ Volts, current in Amps:
 "battery":{"voltage":50.39,"current":64.01}
 ```
 
+## Sensor errors
+
+SITL calculates the GPS, barometer and compass readings from the true position, velocity and attitude. A physics backend that simulates its own sensor noise can send the error of each reading, which is added to that sensor and to nothing else:
+
+```text
+    gps_pos_err(north, east, down) (m) earth frame
+    gps_vel_err(north, east, down) (m/s) earth frame
+    baro_alt_err (m) positive up
+    mag_err(x, y, z) (milli-Gauss) body frame
+```
+
+for example:
+
+```json
+"gps_pos_err":[0.12,-0.05,0.31],"gps_vel_err":[0.02,0.01,-0.04],"baro_alt_err":0.08,"mag_err":[1.2,-0.4,3.1]
+```
+
+Each sensor uses the last error received when it takes a reading, and all its instances get the same one. The errors reach the default simulated barometer and compass and the simulated serial GPSs, except the horizontal position of the SBF GPS. Other simulated devices, such as I2C or DroneCAN sensors and external AHRSs, ignore them. The noise SITL adds itself is still applied. It can be disabled with SIM_BARO_RND, SIM_BAR2_RND, SIM_BAR3_RND and SIM_MAG_RND, and with SIM_GPS1_NOISE and SIM_GPS1_VERR_X, _Y and _Z (and the same for SIM_GPS2). IMU noise does not need a separate field, it can be included in ```gyro``` and ```accel_body```.
+
 ## Debugging
 
 When first connecting you will see a message reporting what fields were successfully received. If any of the mandatory fields are missing SITL will stop, however it will run without the optional fields. This message can be used to double check SITL is receiving everything being sent by the physics backend.

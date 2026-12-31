@@ -102,6 +102,15 @@ struct sitl_fdm {
     // earthframe wind, from backends that know it
     Vector3f wind_ef;
 
+    // measurement errors from backends that simulate their own sensor noise,
+    // added by AP_Baro_SITL, AP_Compass_SITL and the simulated serial GPSs
+    struct {
+        Vector3f gps_position_ned; // m
+        Vector3f gps_velocity_ned; // m/s
+        float baro_altitude;       // m, positive up
+        Vector3f mag_body;         // milli-Gauss
+    } sensor_error;
+
     // AGL altitude, usually derived from the terrain database in simulation:
     float height_agl;
 

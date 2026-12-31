@@ -73,6 +73,9 @@ void AP_Baro_SITL::_timer()
     sim_alt += total_alt_drift;
     sim_alt += _sitl->baro[_instance].noise * rand_float();
 
+    // add measurement error from the physics backend
+    sim_alt += _sitl->state.sensor_error.baro_altitude;
+
     // add baro glitch
     sim_alt += _sitl->baro[_instance].glitch;
 

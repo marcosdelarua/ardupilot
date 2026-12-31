@@ -263,6 +263,9 @@ protected:
     // Rangefinder
     float rangefinder_m[SITL_NUM_RANGEFINDERS];
 
+    // Sensor measurement errors
+    decltype(sitl_fdm::sensor_error) sensor_error {};
+
     // Windvane apparent wind
     struct {
         float speed;

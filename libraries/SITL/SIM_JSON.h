@@ -116,6 +116,10 @@ private:
         float airspeed;
         bool no_time_sync;
         bool no_lockstep;
+        Vector3f gps_pos_err;
+        Vector3f gps_vel_err;
+        float baro_alt_err;
+        Vector3f mag_err;
     } state;
 
     // table to aid parsing of JSON sensor data
@@ -125,7 +129,7 @@ private:
         void *ptr;
         enum data_type type;
         bool required;
-    } keytable[36] {
+    } keytable[40] {
         { "", "timestamp", &state.timestamp_s, DATA_DOUBLE, true },
         { "", "latitude", &state.latitude, DATA_DOUBLE, false },
         { "", "longitude", &state.longitude, DATA_DOUBLE, false },
@@ -162,6 +166,11 @@ private:
         { "rc", "rc_12", &state.rc[11], DATA_FLOAT, false },
         { "battery", "voltage", &state.bat_volt, DATA_FLOAT, false },
         { "battery", "current", &state.bat_amp, DATA_FLOAT, false },
+        // the parser matches substrings, so these must not contain any other key
+        { "", "gps_pos_err", &state.gps_pos_err, DATA_VECTOR3F, false },
+        { "", "gps_vel_err", &state.gps_vel_err, DATA_VECTOR3F, false },
+        { "", "baro_alt_err", &state.baro_alt_err, DATA_FLOAT, false },
+        { "", "mag_err", &state.mag_err, DATA_VECTOR3F, false },
     };
 
     // Enum coresponding to the ordering of keys in the keytable.
@@ -202,6 +211,10 @@ private:
         RC_12       = 0x0000000200000000ULL, // 1ULL << 33
         BAT_VOLT    = 0x0000000400000000ULL, // 1ULL << 34
         BAT_AMP     = 0x0000000800000000ULL, // 1ULL << 35
+        GPS_POS_ERR = 0x0000001000000000ULL, // 1ULL << 36
+        GPS_VEL_ERR = 0x0000002000000000ULL, // 1ULL << 37
+        BARO_ERR    = 0x0000004000000000ULL, // 1ULL << 38
+        MAG_ERR     = 0x0000008000000000ULL, // 1ULL << 39
     };
     uint64_t last_received_bitmask;
 

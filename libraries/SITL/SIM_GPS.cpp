@@ -551,6 +551,16 @@ void GPS::update()
     d.timestamp_ms = now_ms;
     d = interpolate_data(d, params.delay_ms);
 
+    // add measurement error from the physics backend. This is done after the
+    // delay as interpolating between samples would average the error down
+    const auto &error = _sitl->state.sensor_error;
+    d.latitude += error.gps_position_ned.x * LATLON_TO_M_INV * 1e-7;
+    d.longitude += error.gps_position_ned.y * LATLON_TO_M_INV * 1e-7 / cos(radians(d.latitude));
+    d.altitude -= error.gps_position_ned.z;
+    d.speedN += error.gps_velocity_ned.x;
+    d.speedE += error.gps_velocity_ned.y;
+    d.speedD += error.gps_velocity_ned.z;
+
     // Applying GPS glitch
     // Using first gps glitch
     Vector3f glitch_offsets = params.glitch;

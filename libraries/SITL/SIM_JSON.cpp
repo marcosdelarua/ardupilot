@@ -469,6 +469,20 @@ void JSON::recv_fdm(const struct sitl_input &input)
         rangefinder_m[i-7] = state.rng[i-7];
     }
 
+    // update sensor measurement errors
+    if ((received_bitmask & GPS_POS_ERR) != 0) {
+        sensor_error.gps_position_ned = state.gps_pos_err;
+    }
+    if ((received_bitmask & GPS_VEL_ERR) != 0) {
+        sensor_error.gps_velocity_ned = state.gps_vel_err;
+    }
+    if ((received_bitmask & BARO_ERR) != 0) {
+        sensor_error.baro_altitude = state.baro_alt_err;
+    }
+    if ((received_bitmask & MAG_ERR) != 0) {
+        sensor_error.mag_body = state.mag_err;
+    }
+
     // update wind vane
     if ((received_bitmask & WIND_DIR) != 0) {
         wind_vane_apparent.direction = state.wind_vane_apparent.direction;
