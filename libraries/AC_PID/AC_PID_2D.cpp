@@ -67,11 +67,14 @@ AC_PID_2D::AC_PID_2D(float initial_kP, float initial_kI, float initial_kD, float
 // Computes the 2D PID output from target and measurement vectors.
 // Applies filtering to error and derivative terms.
 // Integrator is updated only if it does not grow in the direction of the specified limit vector.
-Vector2f AC_PID_2D::update_all(const Vector2f &target, const Vector2f &measurement, float dt, const Vector2f &limit)
+// The D term acts on the error or, if derivative_on_measurement, on the measurement alone so that it does not see the target move.
+Vector2f AC_PID_2D::update_all(const Vector2f &target, const Vector2f &measurement, float dt, const Vector2f &limit, bool derivative_on_measurement)
 {
     // Return zero if any component is NaN or infinite
     if (target.is_nan() || target.is_inf() ||
         measurement.is_nan() || measurement.is_inf()) {
+        // the last measurement is now older than one dt
+        _hold_derivative |= derivative_on_measurement;
         return Vector2f{};
     }
 
@@ -84,6 +87,8 @@ Vector2f AC_PID_2D::update_all(const Vector2f &target, const Vector2f &measureme
         _error = _target - measurement;
         // Reset the derivative to avoid transients
         _derivative.zero();
+        _measurement = measurement;
+        _hold_derivative = false;
     } else {
         Vector2f error_last{_error};
         // Apply first-order low-pass filter to error
@@ -91,8 +96,12 @@ Vector2f AC_PID_2D::update_all(const Vector2f &target, const Vector2f &measureme
 
         // Compute and low-pass filter the derivative
         if (is_positive(dt)) {
-            const Vector2f derivative{(_error - error_last) / dt};
-            _derivative += (derivative - _derivative) * get_filt_D_alpha(dt);
+            if (!_hold_derivative) {
+                const Vector2f derivative{(derivative_on_measurement ? _measurement - measurement : _error - error_last) / dt};
+                _derivative += (derivative - _derivative) * get_filt_D_alpha(dt);
+            }
+            _measurement = measurement;
+            _hold_derivative = false;
         }
     }
 

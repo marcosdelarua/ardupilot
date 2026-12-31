@@ -343,6 +343,13 @@ const AP_Param::GroupInfo AC_PosControl::var_info[] = {
     // @User: Advanced
     AP_SUBGROUPINFO(_pid_vel_ne_m, "_NE_VEL_", 14, AC_PosControl, AC_PID_2D),
 
+    // @Param: _NE_VEL_DMEAS
+    // @DisplayName: Velocity (horizontal) D term input
+    // @Description: Velocity (horizontal) signal that the D term acts on. On the velocity error it also responds to changes of the velocity target. On the measured velocity it only opposes the acceleration of the vehicle, so steps of the target do not reach the output through it. The measured velocity is not filtered by _NE_VEL_FLTE.
+    // @Values: 0:Velocity error,1:Measured velocity
+    // @User: Advanced
+    AP_GROUPINFO("_NE_VEL_DMEAS", 15, AC_PosControl, _vel_ne_d_on_meas, 0),
+
     AP_GROUPEND
 };
 
@@ -745,7 +752,7 @@ void AC_PosControl::NE_update_controller()
     comb_vel_ne_ms += _disturb_vel_ne_ms;
 
     // Run velocity PID controller and scale result for control authority
-    Vector2f accel_target_ne_mss = _pid_vel_ne_m.update_all(_vel_target_ned_ms.xy(), comb_vel_ne_ms, _dt_s, _limit_vector_ned.xy());
+    Vector2f accel_target_ne_mss = _pid_vel_ne_m.update_all(_vel_target_ned_ms.xy(), comb_vel_ne_ms, _dt_s, _limit_vector_ned.xy(), _vel_ne_d_on_meas != 0);
 
     // Acceleration Controller
     
@@ -1689,11 +1696,13 @@ float AC_PosControl::calculate_overspeed_gain()
     return 1.0;
 }
 
-// Initializes tracking of NE EKF position resets.
+// Initializes tracking of NE EKF position and velocity resets.
 void AC_PosControl::NE_init_ekf_reset()
 {
     Vector2f pos_shift;
     _ekf_ne_reset_ms = _ahrs.getLastPosNorthEastReset(pos_shift);
+    Vector2f vel_shift;
+    _ekf_ne_vel_reset_ms = AP::ahrs().getLastVelNorthEastReset(vel_shift);
 }
 
 // Handles NE position reset detection and response (e.g., clearing accumulated errors).
@@ -1704,6 +1713,14 @@ void AC_PosControl::NE_handle_ekf_reset()
     uint32_t reset_ms = _ahrs.getLastPosNorthEastReset(pos_shift_ne_m);
     // todo: the actual difference in position and velocity estimation.
     // This will prevent the need to pause error calculation for one cycle.
+
+    // A reset steps the velocity estimate without the aircraft accelerating, which a D term on measurement must not see.
+    Vector2f vel_shift_ne_ms;
+    const uint32_t vel_reset_ms = AP::ahrs().getLastVelNorthEastReset(vel_shift_ne_ms);
+    if ((_vel_ne_d_on_meas != 0) && (reset_ms != _ekf_ne_reset_ms || vel_reset_ms != _ekf_ne_vel_reset_ms)) {
+        _pid_vel_ne_m.hold_derivative();
+    }
+    _ekf_ne_vel_reset_ms = vel_reset_ms;
 
     if (reset_ms != _ekf_ne_reset_ms) {
         // This ensures controller output remains continuous after EKF realigns the origin.

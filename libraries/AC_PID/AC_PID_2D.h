@@ -23,7 +23,8 @@ public:
     // Computes the 2D PID output from target and measurement vectors.
     // Applies filtering to error and derivative terms.
     // Integrator is updated only if it does not grow in the direction of the specified limit vector.
-    Vector2f update_all(const Vector2f &target, const Vector2f &measurement, float dt, const Vector2f &limit);
+    // The D term acts on the error or, if derivative_on_measurement, on the measurement alone so that it does not see the target move.
+    Vector2f update_all(const Vector2f &target, const Vector2f &measurement, float dt, const Vector2f &limit, bool derivative_on_measurement = false);
     Vector2f update_all(const Vector3f &target, const Vector3f &measurement, float dt, const Vector3f &limit);
 
     // Updates the 2D integrator using the filtered error.
@@ -42,6 +43,9 @@ public:
 
     // Flags the input and derivative filters for reset on the next call to update_all().
     void reset_filter() { _reset_filter = true; }
+
+    // Holds the derivative during the next call to update_all(), for a measurement known to step (e.g. an EKF reset).
+    void hold_derivative() { _hold_derivative = true; }
 
     // Saves controller configuration from EEPROM, including gains and filter frequencies. (not used)
     void save_gains();
@@ -93,9 +97,11 @@ protected:
     // internal variables
     Vector2f    _target;        // target value to enable filtering
     Vector2f    _error;         // error value to enable filtering
+    Vector2f    _measurement;   // last measurement, for the derivative on measurement
     Vector2f    _derivative;    // last derivative from low-pass filter
     Vector2f    _integrator;    // integrator value
     bool        _reset_filter;  // true when input filter should be reset during next call to update_all
+    bool        _hold_derivative = false;   // true when the derivative should be held during next call to update_all
 
     AP_PIDInfo _pid_info_x;
     AP_PIDInfo _pid_info_y;

@@ -700,7 +700,7 @@ protected:
     // Updates vertical (D) offsets by gradually moving them toward their targets.
     void D_update_offsets();
 
-    // Initializes tracking of NE EKF position resets.
+    // Initializes tracking of NE EKF position and velocity resets.
     void NE_init_ekf_reset();
 
     // Handles NE position reset detection and response (e.g., clearing accumulated errors).
@@ -721,6 +721,7 @@ protected:
     AP_Float        _lean_angle_max_deg;    // Maximum autopilot commanded angle (in degrees). Set to zero for Angle Max
     AP_Float        _shaping_jerk_ne_msss;  // Jerk limit of the ne kinematic path generation in m/s³ used to determine how quickly the aircraft varies the acceleration target
     AP_Float        _shaping_jerk_d_msss;   // Jerk limit of the u kinematic path generation in m/s³ used to determine how quickly the aircraft varies the acceleration target
+    AP_Int8         _vel_ne_d_on_meas;      // Non-zero for the D term of the horizontal velocity controller to act on the measured velocity instead of the velocity error
     AC_P_2D         _p_pos_ne_m;            // XY axis position controller to convert target distance (m) to target velocity (m/s)
     AC_P_1D         _p_pos_d_m;             // Z axis position controller to convert target altitude (m) to target climb rate (m/s)
     AC_PID_2D       _pid_vel_ne_m;          // XY axis velocity controller to convert target velocity (m/s) to target acceleration (m/s²)
@@ -779,6 +780,7 @@ protected:
 
     // ekf reset handling
     uint32_t    _ekf_ne_reset_ms;       // system time of last recorded ekf ne position reset
+    uint32_t    _ekf_ne_vel_reset_ms;   // system time of last recorded ekf ne velocity reset
     uint32_t    _ekf_d_reset_ms;        // system time of last recorded ekf altitude reset
     EKFResetMethod _ekf_reset_method = EKFResetMethod::MoveTarget;  // EKF reset handling method.  Loiter should use MoveTarget, Auto should use MoveVehicle
 
