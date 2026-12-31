@@ -344,9 +344,7 @@ GPS_Backend::GPS_TOW GPS_Backend::gps_time()
     const uint32_t epoch = 86400*(10*365 + (1980-1969)/4 + 1 + 6 - 2) - (GPS_LEAPSECONDS_MILLIS / 1000ULL);
     uint32_t epoch_seconds = tv.tv_sec - epoch;
     gps_tow.week = epoch_seconds / AP_SEC_PER_WEEK;
-    uint32_t t_ms = tv.tv_usec / 1000;
-    // round time to nearest 200ms
-    gps_tow.ms = (epoch_seconds % AP_SEC_PER_WEEK) * AP_MSEC_PER_SEC + ((t_ms/200) * 200);
+    gps_tow.ms = (epoch_seconds % AP_SEC_PER_WEEK) * AP_MSEC_PER_SEC + tv.tv_usec / 1000;
     return gps_tow;
 }
 
