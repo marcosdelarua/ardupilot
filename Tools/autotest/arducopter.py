@@ -8023,6 +8023,45 @@ class AutoTestCopter(vehicle_test_suite.TestSuite):
 
         self.do_RTL()
 
+    def MotorsDensityCompensation(self):
+        """Check MOT_NO_DENS_COMP disables the air density compensation"""
+        home_alt = 3000
+        hover_alt = 10
+        start = self.sitl_start_location()
+        self.customise_SITL_commandline(["--home", "%f,%f,%f,0" % (start.lat, start.lng, home_alt)])
+
+        # the throttle out is the thrust before the compensation, so without it
+        # the same hover takes more in thin air
+        hover_throttle = {}
+        for disabled in False, True:
+            self.set_parameter("MOT_NO_DENS_COMP", 1 if disabled else 0)
+            self.takeoff(hover_alt, mode="LOITER")
+            self.delay_sim_time(10)
+            tstart = self.get_sim_time()
+            self.delay_sim_time(10)
+            tend = self.get_sim_time()
+            self.land_and_disarm()
+
+            mlog = self.dfreader_for_current_onboard_log()
+            throttle = []
+            while True:
+                m = mlog.recv_match(type="CTUN")
+                if m is None:
+                    break
+                if tstart < m.TimeUS * 1.0e-6 < tend:
+                    throttle.append(m.ThO)
+            if len(throttle) == 0:
+                raise NotAchievedException("No throttle in the log while hovering")
+            hover_throttle[disabled] = sum(throttle) / len(throttle)
+
+        # 1976 standard atmosphere
+        density_ratio = (1 - 0.0065 * (home_alt + hover_alt) / 288.15) ** 4.2559
+        ratio = hover_throttle[False] / hover_throttle[True]
+        self.progress("Hover throttle %f compensated, %f not: ratio %f, air density ratio %f" %
+                      (hover_throttle[False], hover_throttle[True], ratio, density_ratio))
+        if abs(ratio - density_ratio) > 0.03:
+            raise NotAchievedException("Hover throttle ratio %f, expected the air density ratio %f" % (ratio, density_ratio))
+
     def test_gyro_fft_harmonic(self, averaging):
         """Use dynamic harmonic notch to control motor noise with harmonic matching of the first harmonic."""
         # basic gyro sample rate test
@@ -16866,6 +16905,7 @@ return update, 1000
             self.RCOverridesNoRCReceiver,
             self.TerrainDBPreArm,
             self.ThrottleGainBoost,
+            self.MotorsDensityCompensation,
             self.ScriptMountPOI,
             self.ScriptMountAllModes,
             self.ScriptMountDriver,
