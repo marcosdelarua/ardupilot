@@ -54,6 +54,7 @@ protected:
     AP_Int8  batt_idx;         // battery index used for compensation
     AP_Float batt_voltage_max; // maximum voltage used to scale lift
     AP_Float batt_voltage_min; // minimum voltage used to scale lift
+    AP_Int8  no_density_comp;  // non-zero to disable the air density compensation
 
 private:
     float               lift_max;          // maximum lift ratio from battery voltage

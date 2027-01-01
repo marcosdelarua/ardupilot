@@ -198,7 +198,7 @@ float Thrust_Linearization::get_compensation_gain() const
 #if AP_MOTORS_DENSITY_COMP == 1
     // air density ratio is increasing in density / decreasing in altitude
     const float air_density_ratio = AP::ahrs().get_air_density_ratio();
-    if (air_density_ratio > 0.3 && air_density_ratio < 1.5) {
+    if (no_density_comp == 0 && air_density_ratio > 0.3 && air_density_ratio < 1.5) {
         ret *= 1.0 / constrain_float(air_density_ratio, 0.5, 1.25);
     }
 #endif

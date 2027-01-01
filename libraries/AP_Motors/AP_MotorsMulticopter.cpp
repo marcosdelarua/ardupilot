@@ -254,6 +254,13 @@ const AP_Param::GroupInfo AP_MotorsMulticopter::var_info[] = {
     // @User: Advanced
     AP_GROUPINFO("IDLE_SEC", 45, AP_MotorsMulticopter, _idle_time_delay_s, 0),
 
+    // @Param: NO_DENS_COMP
+    // @DisplayName: Disable air density compensation
+    // @Description: Air density compensation increases the output to the motors as the air density decreases with altitude, so that the same throttle gives the same thrust. Set to 1 to disable the compensation if the thrust of the motors does not change with altitude, e.g. in a simulator that does not model the air density
+    // @Values: 0:Compensate for air density,1:Do not compensate for air density
+    // @User: Advanced
+    AP_GROUPINFO("NO_DENS_COMP", 46, AP_MotorsMulticopter, thr_lin.no_density_comp, 0),
+
     AP_GROUPEND
 };
 
